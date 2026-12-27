@@ -1,0 +1,19 @@
+#!/bin/sh
+# Jellyfin FFmpeg wrapper for Allwinner A733 (Orange Pi 4 Pro).
+#  - preloads the fake Rockchip MPP runtime (CedarX backend) for rkmpp hwaccel
+#  - hides OpenCL capability so Jellyfin picks the software filter chain
+#    (A733 has no RGA/OpenCL hardware; decode/encode still run on the VPU)
+REAL=/usr/lib/jellyfin-ffmpeg/ffmpeg
+PRELOAD=/opt/cedar-mpp-shim/librockchip_mpp.so.1
+case " $* " in
+  *" -hwaccels "*)
+    LD_PRELOAD=$PRELOAD "$REAL" "$@" | grep -vx 'opencl'
+    exit 0 ;;
+  *" -filters "*)
+    LD_PRELOAD=$PRELOAD "$REAL" "$@" | grep -v 'opencl'
+    exit 0 ;;
+  *" -h filter="*opencl*)
+    echo "Unknown filter" >&2
+    exit 1 ;;
+esac
+exec env LD_PRELOAD=$PRELOAD "$REAL" "$@"

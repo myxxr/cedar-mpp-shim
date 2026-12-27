@@ -1,0 +1,30 @@
+cedar-mpp-shim
+==============
+
+The shim source code (src/shim.c), build/install scripts and wrapper are
+licensed under the MIT License (see LICENSE).
+
+Third-party headers / interfaces
+--------------------------------
+
+include/
+    Rockchip MPP public headers (rk_mpi.h, mpp_frame.h, mpp_buffer.h,
+    mpp_packet.h, mpp_meta.h, ...), taken from
+    https://github.com/nyanmisaka/rk-mirrors (branch jellyfin-mpp-next,
+    commit 848b885f95587994a53216e435f650041a894e31), which is the fork
+    jellyfin-ffmpeg pins for its rkmpp build. Upstream Rockchip MPP is
+    licensed under Apache-2.0 / MIT (see file headers).
+    These headers are included only to match the ABI of jellyfin-ffmpeg.
+
+cedar_inc/
+    Allwinner CedarX user-space headers (vencoder.h, vdecoder.h,
+    vbasetype.h, memoryAdapter.h, ...) copied from the board's
+    /usr/include (package libcedarc-dev-2.0.0-arm64 1.0.7).
+    They are (c) Allwinner Technology and are included as-is for build
+    compatibility with the vendor libvencoder/libvdecoder libraries that
+    ship with the board image.
+
+librockchip_mpp.so.1
+    Prebuilt aarch64 binary of src/shim.c. At runtime it links against the
+    board's vendor libraries libvencoder, libvdecoder, libMemAdapter,
+    libcdc_base, libVE and libvideoengine.
